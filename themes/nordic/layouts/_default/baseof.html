@@ -396,15 +396,18 @@
 
   {{ partial "header.html" . }}
 
-  <!-- ══ HEADER AD: 728x90 DESKTOP ONLY ══ -->
-  <div style="text-align:center; margin:10px auto;">
-  <script>
-  if (window.innerWidth > 768) {
-    document.write('<scr'+'ipt>atOptions={\'key\':\'a556badf1d02842a03fc9c3e1695d93d\',\'format\':\'iframe\',\'height\':90,\'width\':728,\'params\':{}}<\/scr'+'ipt>');
-    document.write('<scr'+'ipt src="https://www.highperformanceformat.com/a556badf1d02842a03fc9c3e1695d93d/invoke.js"><\/scr'+'ipt>');
-  }
-  </script>
+    <!-- ══ HEADER AD: 728x90 DESKTOP ONLY ══ -->
+  <div id="header-ad-wrap" style="text-align:center; margin:10px auto; display:none;">
+    <script>
+      atOptions = {'key':'a556badf1d02842a03fc9c3e1695d93d','format':'iframe','height':90,'width':728,'params':{}};
+    </script>
+    <script src="https://www.highperformanceformat.com/a556badf1d02842a03fc9c3e1695d93d/invoke.js"></script>
   </div>
+  <script>
+    if (window.innerWidth > 768) {
+      document.getElementById('header-ad-wrap').style.display = 'block';
+    }
+  </script>
 
   <div class="site-content" id="content">
     <div class="content-area" id="primary">
