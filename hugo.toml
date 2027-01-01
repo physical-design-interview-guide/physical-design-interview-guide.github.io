@@ -22,6 +22,19 @@ summaryLength = 60
   twitter      = ""
   linkedin     = ""
 
+[params.categoryDescriptions]
+  general-concepts      = "Core CMOS, transistor, timing, and chip-design fundamentals frequently asked at the start of VLSI Physical Design interviews."
+  pre-pnr               = "Netlist, SDC constraints, UPF, sanity checks, and library preparation steps before starting Place and Route."
+  floorplan             = "Die/core sizing, macro placement, halos, blockage strategies, utilization targets, and IO planning questions."
+  power-plan            = "IR drop, EM analysis, power grids, rings, stripes, decap cells, and multi-voltage domain interview questions."
+  placement             = "Standard cell placement, congestion fixing, timing-driven placement, spare cells, and physical cell insertion."
+  cts                   = "Clock Tree Synthesis concepts covering skew, latency, useful skew, NDRs, clock gating, and hold fixing after CTS."
+  routing               = "Global and detailed routing, DRC/LVS awareness, track assignment, crosstalk avoidance, and antenna rule fixes."
+  eco                   = "Functional and timing Engineering Change Orders, metal-only ECOs, spare cell usage, and late-stage signoff closure."
+  sta                   = "Static Timing Analysis covering setup/hold equations, OCV/AOCV/POCV, CRPR, false/multicycle paths, and timing signoff."
+  signal-integrity      = "Crosstalk noise, glitch, delta delay, shielding, spacing rules, and aggressor-victim mitigation techniques."
+  physical-verification = "DRC, LVS, ERC, antenna checks, density fill, and tape-out signoff verification interview questions."
+
 
 [taxonomies]
   category = "categories"
@@ -97,7 +110,17 @@ summaryLength = 60
 #    weight = 14
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home     = ["HTML", "RSS", "JSON"]
+  section  = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term     = ["HTML", "RSS"]
+
+[services]
+  [services.rss]
+    limit = 50
+
+[frontmatter]
+  lastmod = ["lastmod", "date", "publishDate"]
 
 [markup]
   [markup.goldmark]
@@ -108,5 +131,5 @@ summaryLength = 60
       
 [sitemap]
   changefreq = "weekly"
-  priority   = 0.8
+  priority   = 0.6
   filename   = "sitemap.xml"

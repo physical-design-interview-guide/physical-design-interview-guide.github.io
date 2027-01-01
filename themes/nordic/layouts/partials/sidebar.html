@@ -26,13 +26,20 @@
     {{ if eq .Kind "term" }}
       {{ $posts = .Pages }}
     {{ end }}
+    <p id="reviewed-progress" class="reviewed-progress" hidden></p>
+    <input type="search"
+           id="sidebar-filter"
+           class="sidebar-filter"
+           placeholder="Filter questions..."
+           aria-label="Filter questions in sidebar"/>
     <ul id="dynamic-posts-list" data-static="true">
       {{ range $posts }}
-        <li><a href="{{ .Permalink }}">{{ .Title }}</a></li>
+        <li data-post-key="{{ .Permalink }}"><a href="{{ .Permalink }}">{{ .Title }}</a><span class="reviewed-mark" hidden title="Reviewed">✓</span></li>
       {{ else }}
         <li style="padding-left:0">No posts found.</li>
       {{ end }}
     </ul>
+    <p id="sidebar-filter-empty" class="sidebar-filter-empty" hidden>No matching questions.</p>
   </div>
 
 </div><!-- .sidebar -->

@@ -40,6 +40,18 @@ if (!isBot) {
       {{ end }}&nbsp;
       {{ end }}
       &middot; <span class="reading-time">{{ .ReadingTime }} min read</span>
+      {{ with .Params.difficulty }}
+        &middot; <span class="difficulty-badge difficulty-{{ . | lower }}">{{ . }}</span>
+      {{ end }}
+    </div>
+    <div class="post-study-actions">
+      <button type="button"
+              class="review-btn"
+              data-review-key="{{ .Permalink }}"
+              aria-pressed="false">
+        {{ partial "icon.html" "check" }}
+        <span class="review-btn-label">Mark as reviewed</span>
+      </button>
     </div>
   </header>
 

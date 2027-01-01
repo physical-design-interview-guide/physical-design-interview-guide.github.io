@@ -95,10 +95,117 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(loadDynamicPostsWidget, 500);
   }
 
+  /* ---------- Reviewed progress tracker (localStorage only) ---------- */
+  initReviewedTracker();
+
+  /* ---------- Sidebar instant live filter ---------- */
+  initSidebarFilter();
+
   /* ---------- Copyright year ---------- */
   var yr = document.getElementById('creditsyear');
   if (yr) yr.textContent = new Date().getFullYear();
 });
+
+function getReviewedSet() {
+  try {
+    var raw = JSON.parse(localStorage.getItem('reviewedPosts') || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveReviewedSet(arr) {
+  try {
+    localStorage.setItem('reviewedPosts', JSON.stringify(arr));
+  } catch (e) { /* storage unavailable */ }
+}
+
+function syncReviewedUI() {
+  var reviewed = getReviewedSet();
+  var set = {};
+  reviewed.forEach(function (k) { set[k] = true; });
+
+  /* Mark post cards and sidebar items */
+  document.querySelectorAll('[data-post-key]').forEach(function (el) {
+    var key = el.getAttribute('data-post-key');
+    var mark = el.querySelector('.reviewed-mark');
+    if (mark) mark.hidden = !set[key];
+    el.classList.toggle('is-reviewed', Boolean(set[key]));
+  });
+
+  /* Update single post toggle button */
+  document.querySelectorAll('[data-review-key]').forEach(function (btn) {
+    var key = btn.getAttribute('data-review-key');
+    var active = Boolean(set[key]);
+    btn.classList.toggle('is-reviewed', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    var label = btn.querySelector('.review-btn-label');
+    if (label) label.textContent = active ? 'Reviewed' : 'Mark as reviewed';
+  });
+
+  /* Update sidebar progress counter */
+  var prog = document.getElementById('reviewed-progress');
+  var items = document.querySelectorAll('#dynamic-posts-list li[data-post-key]');
+  if (prog) {
+    if (items.length === 0) {
+      prog.hidden = true;
+    } else {
+      var done = 0;
+      items.forEach(function (li) {
+        if (set[li.getAttribute('data-post-key')]) done++;
+      });
+      prog.textContent = 'Reviewed: ' + done + ' / ' + items.length;
+      prog.hidden = false;
+    }
+  }
+}
+
+function initReviewedTracker() {
+  document.querySelectorAll('[data-review-key]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-review-key');
+      var list = getReviewedSet();
+      var idx = list.indexOf(key);
+      if (idx === -1) list.push(key);
+      else list.splice(idx, 1);
+      saveReviewedSet(list);
+      syncReviewedUI();
+    });
+  });
+  syncReviewedUI();
+}
+
+function applySidebarFilter() {
+  var input = document.getElementById('sidebar-filter');
+  var listEl = document.getElementById('dynamic-posts-list');
+  var emptyEl = document.getElementById('sidebar-filter-empty');
+  if (!input || !listEl) return;
+
+  var q = input.value.trim().toLowerCase();
+  var items = listEl.querySelectorAll('li[data-post-key]');
+  var visible = 0;
+  items.forEach(function (li) {
+    var match = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+    li.hidden = !match;
+    if (match) visible++;
+  });
+  if (emptyEl) {
+    emptyEl.hidden = !(q && items.length > 0 && visible === 0);
+  }
+}
+
+function initSidebarFilter() {
+  var input = document.getElementById('sidebar-filter');
+  if (!input) return;
+  input.addEventListener('input', applySidebarFilter);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && input.value) {
+      input.value = '';
+      applySidebarFilter();
+    }
+  });
+}
 
 /* ---------- Dynamic posts list in sidebar ---------- */
 function loadDynamicPostsWidget() {
@@ -183,8 +290,10 @@ function loadDynamicPostsWidget() {
       }
 
       listEl.innerHTML = filtered.map(function (p) {
-        return '<li><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a></li>';
+        return '<li data-post-key="' + esc(p.permalink) + '"><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a><span class="reviewed-mark" hidden title="Reviewed">✓</span></li>';
       }).join('');
+      syncReviewedUI();
+      applySidebarFilter();
     })
     .catch(function () {
       if (!hasStaticItems) {

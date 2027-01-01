@@ -1,4 +1,4 @@
-<div class="post-outer">
+<div class="post-outer" data-post-key="{{ .Permalink }}">
 <article class="post hentry">
   <div class="index-box">
 
@@ -9,9 +9,10 @@
     <header class="entry-header">
       <h2 class="entry-title post-title">
         <a href="{{ .Permalink }}">{{ .Title }}</a>
+        <span class="reviewed-mark" hidden title="Reviewed">✓</span>
       </h2>
 
-      <!-- Meta: date + category labels + reading time + comments link -->
+      <!-- Meta: date + category labels + reading time + difficulty + comments link -->
       <div class="entry-meta">
         on <a href="{{ .Permalink }}" rel="bookmark">
           <span class="published">{{ .Date.Format "02-01-2006" }}</span>
@@ -23,6 +24,9 @@
         {{ end }}&nbsp;
         {{ end }}
         &middot; <span class="reading-time">{{ .ReadingTime }} min read</span>
+        {{ with .Params.difficulty }}
+          &middot; <span class="difficulty-badge difficulty-{{ . | lower }}">{{ . }}</span>
+        {{ end }}
         &middot; <a href="{{ .Permalink }}#comments">Comments</a>
       </div>
     </header>

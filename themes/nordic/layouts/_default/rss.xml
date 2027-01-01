@@ -1,0 +1,94 @@
+{{- $pctx := . -}}
+{{- if .IsHome }}{{ $pctx = .Site }}{{ end -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $pages = (where .Site.RegularPages "Type" "posts").ByDate.Reverse -}}
+{{- else if eq .Kind "section" -}}
+  {{- $pages = .RegularPages.ByDate.Reverse -}}
+{{- else -}}
+  {{- $pages = .Pages.ByDate.Reverse -}}
+{{- end -}}
+{{- $limit := .Site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 0 -}}
+  {{- $pages = $pages | first $limit -}}
+{{- end -}}
+{{- $feedTitle := .Site.Title -}}
+{{- $feedDesc := .Site.Params.description -}}
+{{- if eq .Kind "term" -}}
+  {{- $feedTitle = printf "%s Interview Questions | %s" .Title .Site.Title -}}
+  {{- with index .Site.Params.categoryDescriptions (.Data.Term | urlize) -}}
+    {{- $feedDesc = . -}}
+  {{- else -}}
+    {{- $feedDesc = printf "Physical Design interview questions and answers on %s." .Title -}}
+  {{- end -}}
+{{- else if eq .Kind "section" -}}
+  {{- $feedTitle = printf "%s | %s" .Title .Site.Title -}}
+{{- end -}}
+{{- $baseTrim := strings.TrimSuffix "/" .Site.BaseURL -}}
+{{- $author := .Site.Params.author | default "Gautam" -}}
+{{- $logoURL := printf "%s%s" $baseTrim (.Site.Params.logo | default "/img/physical-design-interview-guide-small.jpg") -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0"
+     xmlns:atom="http://www.w3.org/2005/Atom"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/"
+     xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ $feedTitle | html }}</title>
+    <link>{{ .Permalink | html }}</link>
+    <description>{{ $feedDesc | html }}</description>
+    <language>{{ .Site.Language.Locale | default "en-us" | html }}</language>
+    <copyright>{{ printf "Copyright © %d %s" now.Year .Site.Title | html }}</copyright>
+    <generator>Hugo</generator>
+    <docs>https://www.rssboard.org/rss-specification</docs>
+    <ttl>60</ttl>
+    <image>
+      <url>{{ $logoURL | html }}</url>
+      <title>{{ $feedTitle | html }}</title>
+      <link>{{ .Permalink | html }}</link>
+    </image>
+    {{- with first 1 $pages -}}
+      {{- range . -}}
+        {{- if not .Lastmod.IsZero }}
+    <lastBuildDate>{{ .Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+        {{- else if not .Date.IsZero }}
+    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if not .Date.IsZero }}
+    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+      {{- end -}}
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf `<atom:link href=%q rel="self" type=%q />` .Permalink .MediaType.Type | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    {{- $fullHtml := .Content -}}
+    {{- $fullHtml = replace $fullHtml `src="/` (printf `src="%s/` $baseTrim) -}}
+    {{- $fullHtml = replace $fullHtml `srcset="/` (printf `srcset="%s/` $baseTrim) -}}
+    {{- $fullHtml = replace $fullHtml `href="/` (printf `href="%s/` $baseTrim) -}}
+    {{- /* Prevent ]]> inside code blocks from prematurely closing CDATA */ -}}
+    {{- $fullHtml = replace $fullHtml "]]>" "]]]]><![CDATA[>" -}}
+    <item>
+      <title>{{ .Title | html }}</title>
+      <link>{{ .Permalink | html }}</link>
+      <guid isPermaLink="true">{{ .Permalink | html }}</guid>
+      {{- if not .Date.IsZero }}
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      {{- end }}
+      <dc:creator>{{ $author | html }}</dc:creator>
+      {{- range .Params.categories }}
+      <category>{{ . | html }}</category>
+      {{- end }}
+      {{- with .Params.difficulty }}
+      <category>{{ . | html }}</category>
+      {{- end }}
+      <description>{{ with .Description }}{{ . | html }}{{ else }}{{ .Summary | plainify | htmlUnescape | html }}{{ end }}</description>
+      <content:encoded>{{ printf "<![CDATA[%s]]>" $fullHtml | safeHTML }}</content:encoded>
+      {{- with $.OutputFormats.Get "RSS" }}
+      <source url="{{ .Permalink | html }}">{{ $feedTitle | html }}</source>
+      {{- end }}
+    </item>
+    {{- end }}
+  </channel>
+</rss>

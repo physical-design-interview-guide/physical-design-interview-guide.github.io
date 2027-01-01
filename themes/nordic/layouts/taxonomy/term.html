@@ -1,6 +1,12 @@
 {{ define "main" }}
 <div class="blog-posts">
 
+  <nav class="breadcrumb category-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ .Site.BaseURL }}">Home</a>
+    &rsaquo; <a href="/categories/">Topics</a>
+    &rsaquo; <span>{{ .Title }}</span>
+  </nav>
+
   <div class="category-header-row">
     <h1 class="category-page-title">{{ .Title }} Interview Questions</h1>
     {{ with .OutputFormats.Get "RSS" }}
@@ -9,6 +15,10 @@
     </a>
     {{ end }}
   </div>
+
+  {{ with index .Site.Params.categoryDescriptions (.Data.Term | urlize) }}
+    <p class="topic-intro">{{ . }}</p>
+  {{ end }}
 
   {{ range .Paginator.Pages }}
     {{ partial "post-card.html" . }}

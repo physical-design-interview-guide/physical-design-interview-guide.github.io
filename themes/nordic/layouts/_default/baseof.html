@@ -18,10 +18,16 @@
   </title>
 
   <!-- ===================== META DESCRIPTION ===================== -->
+  {{ $termDesc := "" }}
+  {{ if eq .Kind "term" }}
+    {{ $termDesc = index .Site.Params.categoryDescriptions (.Data.Term | urlize) }}
+  {{ end }}
   {{ if .IsHome }}
     <meta name="description" content="{{ .Site.Params.description }}"/>
   {{ else if eq .Kind "term" }}
-    <meta name="description" content="Physical Design interview questions and answers on {{ .Title }}. Prepare for VLSI physical design interviews with detailed explanations."/>
+    <meta name="description" content="{{ with $termDesc }}{{ . }}{{ else }}Physical Design interview questions and answers on {{ $.Title }}. Prepare for VLSI physical design interviews with detailed explanations.{{ end }}"/>
+  {{ else if eq .Kind "taxonomy" }}
+    <meta name="description" content="Browse all VLSI Physical Design interview question categories — Floorplan, Power Planning, Placement, CTS, Routing, STA, ECO, Signal Integrity, and Physical Verification."/>
   {{ else }}
     <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 155 }}{{ end }}"/>
   {{ end }}
@@ -47,14 +53,18 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
   {{ end }}
 
-  <!-- ===================== CANONICAL ===================== -->
+  <!-- ===================== CANONICAL & PAGINATION ===================== -->
   <link rel="canonical" href="{{ .Permalink }}"/>
+  {{ if or .IsHome (eq .Kind "term") }}
+    {{ if .Paginator.HasPrev }}<link rel="prev" href="{{ .Paginator.Prev.URL | absURL }}"/>{{ end }}
+    {{ if .Paginator.HasNext }}<link rel="next" href="{{ .Paginator.Next.URL | absURL }}"/>{{ end }}
+  {{ end }}
 
   <!-- ===================== OPEN GRAPH ===================== -->
   {{ $isPost := and .IsPage (eq .Type "posts") }}
   <meta property="og:type"        content="{{ if $isPost }}article{{ else }}website{{ end }}"/>
   <meta property="og:title"       content="{{ if .IsHome }}{{ .Site.Title }}{{ else if eq .Kind "term" }}{{ .Title }} Interview Questions | {{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}"/>
-  <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsHome }}{{ .Site.Params.description }}{{ else }}{{ .Summary | plainify | truncate 155 }}{{ end }}{{ end }}"/>
+  <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsHome }}{{ .Site.Params.description }}{{ else if $termDesc }}{{ $termDesc }}{{ else }}{{ .Summary | plainify | truncate 155 }}{{ end }}{{ end }}"/>
   <meta property="og:url"         content="{{ .Permalink }}"/>
   <meta property="og:site_name"   content="{{ .Site.Title }}"/>
   <meta property="og:locale"      content="en_US"/>
@@ -67,8 +77,9 @@
     {{ if not .Lastmod.IsZero }}<meta property="article:modified_time"  content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}"/>{{ end }}
     {{ range .Params.categories }}
     <meta property="article:section" content="{{ . }}"/>
+    <meta property="article:tag" content="{{ . }}"/>
     {{ end }}
-    <meta property="article:author" content="Gautam"/>
+    <meta property="article:author" content="{{ .Site.Params.author }}"/>
   {{ end }}
 
   <!-- ===================== TWITTER CARD ===================== -->
@@ -130,7 +141,12 @@
     "image": {
       "@type": "ImageObject",
       "url": "{{ .Site.BaseURL }}img/physical-design-interview-guide.jpg"
-    }
+    },
+    "wordCount": {{ .WordCount }},
+    "timeRequired": "PT{{ .ReadingTime }}M"
+    {{ with .Params.difficulty }},
+    "proficiencyLevel": {{ . | jsonify }}
+    {{ end }}
     {{ with .Params.categories }},
     "articleSection": {{ index . 0 | jsonify }},
     "keywords": {{ delimit . ", " | jsonify }}
@@ -198,7 +214,7 @@
     "@type": "CollectionPage",
     "name": "{{ .Title }} Interview Questions | {{ .Site.Title }}",
     "url": "{{ .Permalink }}",
-    "description": "Physical Design interview questions and answers on {{ .Title }}",
+    "description": {{ with $termDesc }}{{ . | jsonify }}{{ else }}{{ printf "Physical Design interview questions and answers on %s" .Title | jsonify }}{{ end }},
     "inLanguage": "en-US",
     "isPartOf": {
       "@type": "WebSite",
@@ -209,8 +225,28 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home",       "item": "{{ .Site.BaseURL }}" },
-        { "@type": "ListItem", "position": 2, "name": {{ .Title | jsonify }}, "item": "{{ .Permalink }}" }
+        { "@type": "ListItem", "position": 2, "name": "Topics",     "item": "{{ .Site.BaseURL }}categories/" },
+        { "@type": "ListItem", "position": 3, "name": {{ .Title | jsonify }}, "item": "{{ .Permalink }}" }
       ]
+    }
+  }
+  </script>
+
+  {{ else if and .IsPage (eq .RelPermalink "/about/") }}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": {{ .Title | jsonify }},
+    "url": "{{ .Permalink }}",
+    "description": {{ with .Description }}{{ . | jsonify }}{{ else }}{{ .Summary | plainify | truncate 155 | jsonify }}{{ end }},
+    "inLanguage": "en-US",
+    "mainEntity": {
+      "@type": "Person",
+      "name": {{ .Site.Params.author | jsonify }},
+      "jobTitle": "VLSI Physical Design Engineer",
+      "description": {{ .Site.Params.authorBio | jsonify }},
+      "url": "{{ .Permalink }}"
     }
   }
   </script>

@@ -1,0 +1,26 @@
+{{ define "main" }}
+<div class="blog-posts">
+
+  <h1 class="category-page-title">Physical Design Interview Topics</h1>
+  <p class="topic-intro">
+    Explore interview questions organized across every stage of the RTL-to-GDSII Physical Design flow.
+  </p>
+
+  <div class="topics-grid">
+    {{ range .Data.Terms.Alphabetical }}
+      {{ $slug := .Page.Data.Term | urlize }}
+      {{ $desc := index $.Site.Params.categoryDescriptions $slug }}
+      <a class="topic-card" href="{{ .Page.Permalink }}">
+        <div class="topic-card-head">
+          <h2>{{ .Page.Title }}</h2>
+          <span class="topic-count">{{ .Count }} {{ if eq .Count 1 }}question{{ else }}questions{{ end }}</span>
+        </div>
+        {{ with $desc }}<p>{{ . }}</p>{{ end }}
+      </a>
+    {{ else }}
+      <p>No topics published yet. Add posts under <code>content/posts/</code> with categories to populate this index.</p>
+    {{ end }}
+  </div>
+
+</div>
+{{ end }}

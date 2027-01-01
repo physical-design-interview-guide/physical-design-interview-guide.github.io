@@ -1,0 +1,83 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  {{- $allPosts := where .Site.RegularPages "Type" "posts" -}}
+  {{- $latestPost := first 1 ($allPosts.ByLastmod.Reverse) -}}
+  {{- range .Data.Pages -}}
+    {{- $robots := lower (default "" .Params.robots) -}}
+    {{- $isNoindex := in $robots "noindex" -}}
+    {{- $isDisabled := .Params.sitemap.disable -}}
+    {{- $isEmptyPostsSection := and (eq .Kind "section") (eq .Section "posts") (eq (len .Pages) 0) -}}
+    {{- if and .Permalink (not $isDisabled) (not $isNoindex) (not $isEmptyPostsSection) (ne .Kind "404") -}}
+      {{- $page := . -}}
+      {{- $pageTitle := .Title -}}
+
+      {{- /* Smart per-type priority & changefreq, with explicit frontmatter overrides respected */ -}}
+      {{- $priority := 0.6 -}}
+      {{- $changefreq := "monthly" -}}
+      {{- if .IsHome -}}
+        {{- $priority = 1.0 -}}
+        {{- $changefreq = "daily" -}}
+      {{- else if and .IsPage (eq .Type "posts") -}}
+        {{- $priority = 0.9 -}}
+        {{- $changefreq = "monthly" -}}
+      {{- else if or (eq .Kind "term") (eq .Kind "taxonomy") -}}
+        {{- $priority = 0.8 -}}
+        {{- $changefreq = "weekly" -}}
+      {{- else if eq .Kind "section" -}}
+        {{- $priority = 0.7 -}}
+        {{- $changefreq = "weekly" -}}
+      {{- end -}}
+      {{- if isset .Params "sitemap" -}}
+        {{- with .Params.sitemap.priority }}{{ $priority = . }}{{ end -}}
+        {{- with .Params.sitemap.changefreq }}{{ $changefreq = . }}{{ end -}}
+      {{- end -}}
+
+      {{- /* Compute freshest lastmod for hubs and posts */ -}}
+      {{- $lastmod := .Lastmod -}}
+      {{- if or .IsHome (eq .Kind "taxonomy") (eq .Kind "section") -}}
+        {{- range $latestPost -}}
+          {{- if not .Lastmod.IsZero }}{{ $lastmod = .Lastmod }}{{ end -}}
+        {{- end -}}
+      {{- else if eq .Kind "term" -}}
+        {{- range first 1 (.Pages.ByLastmod.Reverse) -}}
+          {{- if not .Lastmod.IsZero }}{{ $lastmod = .Lastmod }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+  <url>
+    <loc>{{ $page.Permalink | html }}</loc>
+    {{- if not $lastmod.IsZero }}
+    <lastmod>{{ $lastmod.Format "2006-01-02T15:04:05-07:00" }}</lastmod>
+    {{- end }}
+    {{- with $changefreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge $priority 0.0 }}
+    <priority>{{ printf "%.1f" (float $priority) }}</priority>
+    {{- end }}
+    {{- if and $page.IsPage (eq $page.Type "posts") -}}
+      {{- $seen := newScratch -}}
+      {{- range (findRE `<img[^>]+src="([^"]+)"` $page.Content) -}}
+        {{- $rawSrc := replaceRE `.*src="([^"]+)".*` "$1" . -}}
+        {{- if and $rawSrc (not (hasPrefix $rawSrc "data:")) -}}
+          {{- $cleanSrc := $rawSrc | htmlUnescape -}}
+          {{- $absSrc := $cleanSrc -}}
+          {{- if and (hasPrefix $cleanSrc "/") (not (hasPrefix $cleanSrc "//")) -}}
+            {{- $absSrc = printf "%s%s" (strings.TrimSuffix "/" $page.Site.BaseURL) $cleanSrc -}}
+          {{- else if hasPrefix $cleanSrc "//" -}}
+            {{- $absSrc = printf "https:%s" $cleanSrc -}}
+          {{- end -}}
+          {{- if not ($seen.Get $absSrc) -}}
+            {{- $seen.Set $absSrc true }}
+    <image:image>
+      <image:loc>{{ $absSrc | html }}</image:loc>
+      <image:title>{{ $pageTitle | html }}</image:title>
+    </image:image>
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end }}
+  </url>
+    {{- end -}}
+  {{- end }}
+</urlset>

@@ -58,6 +58,16 @@ collections:
         default: false
         hint: "Show in Popular Posts widget"
 
+      - label: "Difficulty"
+        name: "difficulty"
+        widget: "select"
+        required: false
+        options:
+          - "Beginner"
+          - "Intermediate"
+          - "Advanced"
+        hint: "Optional: helps readers gauge interview level"
+
       - label: "Description"
         name: "description"
         widget: "string"
