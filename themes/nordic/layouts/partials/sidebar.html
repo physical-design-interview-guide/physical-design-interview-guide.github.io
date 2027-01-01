@@ -34,7 +34,7 @@
            aria-label="Filter questions in sidebar"/>
     <ul id="dynamic-posts-list" data-static="true">
       {{ range $posts }}
-        <li data-post-key="{{ .Permalink }}"><a href="{{ .Permalink }}">{{ .Title }}</a><span class="reviewed-mark" hidden title="Reviewed">✓</span></li>
+        <li data-post-key="{{ .Permalink }}"><a href="{{ .Permalink }}">{{ .Title }}</a></li>
       {{ else }}
         <li style="padding-left:0">No posts found.</li>
       {{ end }}

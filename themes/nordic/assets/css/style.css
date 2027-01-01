@@ -791,6 +791,8 @@ html[data-theme="dark"] .difficulty-beginner { border-color: #4ade80; color: #bb
 html[data-theme="dark"] .difficulty-intermediate { border-color: #fbbf24; color: #fde68a; background: #78350f; }
 html[data-theme="dark"] .difficulty-advanced { border-color: #f87171; color: #fecaca; background: #7f1d1d; }
 
+[hidden] { display: none !important; }
+
 /* Study progress & sidebar live filter */
 .post-study-actions {
   margin: -0.75rem 0 1.25rem;
@@ -814,15 +816,6 @@ html[data-theme="dark"] .difficulty-advanced { border-color: #f87171; color: #fe
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
-}
-.reviewed-mark {
-  display: inline-block;
-  margin-left: 6px;
-  font-family: "Dosis", sans-serif;
-  font-size: 0.9em;
-  font-weight: 700;
-  color: var(--teal);
-  vertical-align: middle;
 }
 .reviewed-progress {
   font-family: "Dosis", sans-serif;

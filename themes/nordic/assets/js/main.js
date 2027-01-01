@@ -129,8 +129,6 @@ function syncReviewedUI() {
   /* Mark post cards and sidebar items */
   document.querySelectorAll('[data-post-key]').forEach(function (el) {
     var key = el.getAttribute('data-post-key');
-    var mark = el.querySelector('.reviewed-mark');
-    if (mark) mark.hidden = !set[key];
     el.classList.toggle('is-reviewed', Boolean(set[key]));
   });
 
@@ -290,7 +288,7 @@ function loadDynamicPostsWidget() {
       }
 
       listEl.innerHTML = filtered.map(function (p) {
-        return '<li data-post-key="' + esc(p.permalink) + '"><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a><span class="reviewed-mark" hidden title="Reviewed">✓</span></li>';
+        return '<li data-post-key="' + esc(p.permalink) + '"><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a></li>';
       }).join('');
       syncReviewedUI();
       applySidebarFilter();
