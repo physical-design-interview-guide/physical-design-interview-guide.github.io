@@ -1,20 +1,19 @@
 {{/* 
   Usage in posts:
-  {{< img src="/img/posts/my-image.jpg" alt="Description" caption="Optional caption" >}}
+  {{< img src="/images/my-image.jpg" alt="Description" caption="Optional caption" >}}
   
-  Automatically serves WebP if available, falls back to original.
+  Automatically serves WebP for local raster images (.jpg/.jpeg/.png), falls back to original.
   Lazy loads by default. Max width 100%.
 */}}
 {{ $src := .Get "src" }}
 {{ $alt := .Get "alt" | default "" }}
 {{ $caption := .Get "caption" | default "" }}
-
-{{/* Build WebP path by replacing extension */}}
+{{ $isLocalRaster := and (not (hasPrefix $src "http://")) (not (hasPrefix $src "https://")) (findRE `\.(jpg|jpeg|png|JPG|JPEG|PNG)$` $src) }}
 {{ $webp := replaceRE `\.(jpg|jpeg|png|JPG|JPEG|PNG)$` ".webp" $src }}
 
 <figure class="post-image">
   <picture>
-    <source srcset="{{ $webp }}" type="image/webp"/>
+    {{ if $isLocalRaster }}<source srcset="{{ $webp }}" type="image/webp"/>{{ end }}
     <img src="{{ $src }}"
          alt="{{ $alt }}"
          loading="lazy"

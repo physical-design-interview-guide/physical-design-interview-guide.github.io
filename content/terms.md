@@ -26,7 +26,7 @@ robots: "noindex, follow"
 <p>This Site uses third-party advertising services including Google AdSense, Adsterra, and Monetag. These services may use cookies to serve personalised ads. See our <a href="/privacy-policy/">Privacy Policy</a> for details on how to opt out.</p>
 
 <h2>Cookie Usage</h2>
-<p>By continuing to use this Site, you agree to the use of cookies as described in our <a href="/privacy-policy/">Privacy Policy</a>. You may manage cookie preferences via the cookie consent banner.</p>
+<p>By continuing to use this Site, you agree to the use of cookies for analytics and advertising as described in our <a href="/privacy-policy/">Privacy Policy</a>. You can review cookie details in the cookie notice bar.</p>
 
 <h2>Changes to Terms</h2>
 <p>We reserve the right to update these Terms at any time. Continued use of the Site after changes constitutes acceptance of the updated Terms.</p>

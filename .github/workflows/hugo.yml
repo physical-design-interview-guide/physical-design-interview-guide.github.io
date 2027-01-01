@@ -45,12 +45,16 @@ jobs:
         run: |
           sudo apt-get install -y webp imagemagick -q
           mkdir -p static/images
+          IMG_CMD="convert"
+          if command -v magick >/dev/null 2>&1; then
+            IMG_CMD="magick"
+          fi
+          shopt -s nullglob
           for img in static/images/*.{jpg,jpeg,png,JPG,JPEG,PNG}; do
-            [ -f "$img" ] || continue
             base="${img%.*}"
             webp_file="${base}.webp"
             if [ ! -f "$webp_file" ] || [ "$img" -nt "$webp_file" ]; then
-              convert "$img" -resize "1200x1200>" -quality 82 "$webp_file"
+              "$IMG_CMD" "$img" -resize "1200x1200>" -quality 82 "$webp_file"
               echo "Converted: $img → $webp_file"
             fi
           done
@@ -58,14 +62,21 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          hugo-version: '0.172.2'
           extended: true
 
       - name: Build site
         run: hugo --minify
 
       - name: Create IndexNow key file in public folder
-        run: echo "${{ secrets.INDEXNOW_KEY }}" > public/${{ secrets.INDEXNOW_KEY }}.txt
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then
+            echo "$INDEXNOW_KEY" > "public/${INDEXNOW_KEY}.txt"
+          else
+            echo "INDEXNOW_KEY not set — skipping IndexNow key file."
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -86,8 +97,11 @@ jobs:
   indexnow:
     runs-on: ubuntu-latest
     needs: deploy
+    env:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
     steps:
       - name: Submit URLs to IndexNow
+        if: env.INDEXNOW_KEY != ''
         uses: bojieyang/indexnow-action@v2
         with:
           sitemap-location: 'https://physical-design-interview-guide.github.io/sitemap.xml'

@@ -1,13 +1,13 @@
 baseURL = "https://physical-design-interview-guide.github.io/"
-languageCode = "en-us"
+locale = "en-us"
 title = "Physical Design Interview Guide"
 theme = "nordic"
-paginate = 6
+
+enableRobotsTXT = true
+summaryLength = 60
 
 [pagination]
   pagerSize = 6
-enableRobotsTXT = true
-summaryLength = 60
 
 [params]
   description = "The Ultimate Guide to Physical Design Interview Questions"
@@ -25,6 +25,17 @@ summaryLength = 60
 
 [taxonomies]
   category = "categories"
+
+[related]
+  includeNewer = true
+  threshold = 60
+  toLower = true
+  [[related.indices]]
+    name = "categories"
+    weight = 100
+  [[related.indices]]
+    name = "date"
+    weight = 10
 
 # Navigation tabs
 [menu]

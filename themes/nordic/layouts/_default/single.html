@@ -39,71 +39,78 @@ if (!isBot) {
         <a href="/categories/{{ . | urlize }}/" rel="tag" itemprop="articleSection">{{ . }}</a>
       {{ end }}&nbsp;
       {{ end }}
+      &middot; <span class="reading-time">{{ .ReadingTime }} min read</span>
     </div>
   </header>
+
+  {{ with .TableOfContents }}
+    {{ if in . "<li" }}
+    <details class="post-toc">
+      <summary>In this answer</summary>
+      {{ . }}
+    </details>
+    {{ end }}
+  {{ end }}
 
   <div class="post-body entry-content" itemprop="articleBody">
     {{ .Content }}
   </div>
 
-  <!-- ══ POST ADS ══ -->
-  
-  <div style="clear:both; margin:25px 0 15px; text-align:center;">
-
-    <!-- Desktop: native banner — hidden on mobile via CSS -->
-    <div class="ad-desktop-post">
-      <script async="async" data-cfasync="false" src="https://pl28811496.effectivegatecpm.com/0c32913adb351e410689f5428111c79e/invoke.js"></script> 
-      <div id="container-0c32913adb351e410689f5428111c79e"></div>
-    </div>
-    
-
-    <!-- Mobile: 300x250 — hidden on desktop via CSS -->
-    <div class="ad-mobile-post">
-      <script>
-  atOptions = {
-    'key' : '0168d0d8ebebef989303e6fa09201d80',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script src="https://www.highperformanceformat.com/0168d0d8ebebef989303e6fa09201d80/invoke.js"></script>
-    </div>
-
+  <!-- ══ POST ADS (loads only desktop OR mobile script via main.js) ══ -->
+  <div id="post-ad-container"
+       style="clear:both; margin:25px 0 15px; text-align:center;"
+       data-desktop-container-id="container-0c32913adb351e410689f5428111c79e"
+       data-desktop-src="https://pl28811496.effectivegatecpm.com/0c32913adb351e410689f5428111c79e/invoke.js"
+       data-mobile-key="0168d0d8ebebef989303e6fa09201d80"
+       data-mobile-src="https://www.highperformanceformat.com/0168d0d8ebebef989303e6fa09201d80/invoke.js">
   </div>
+
   <div class="post-share pbtsharethisbutt">
     Share:
     <a href="https://www.facebook.com/share.php?u={{ .Permalink }}"
        target="_blank" rel="nofollow noopener" title="Share on Facebook">
-      <i class="fa fa-facebook"></i>
+      {{ partial "icon.html" "facebook" }}
     </a>
     <a href="https://twitter.com/intent/tweet?text={{ .Title | urlize }}&url={{ .Permalink }}"
        target="_blank" rel="nofollow noopener" title="Tweet This!">
-      <i class="fa fa-twitter"></i>
+      {{ partial "icon.html" "twitter" }}
     </a>
     <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ .Permalink }}"
        target="_blank" rel="nofollow noopener" title="Share on LinkedIn">
-      <i class="fa fa-linkedin"></i>
+      {{ partial "icon.html" "linkedin" }}
     </a>
-    <button class="copy-link-btn" onclick="copyPostLink(this)" title="Copy link">
-      <i class="fa fa-link"></i>
+    <button class="copy-link-btn" onclick="copyPostLink(this)" title="Copy link" type="button">
+      {{ partial "icon.html" "link" }}
     </button>
   </div>
   <script>
+  var _linkIcon = {{ partial "icon.html" "link" | jsonify }};
+  var _checkIcon = {{ partial "icon.html" "check" | jsonify }};
   function copyPostLink(btn) {
     navigator.clipboard.writeText(window.location.href).then(function() {
       btn.title = 'Copied!';
-      btn.innerHTML = '<i class="fa fa-check"></i>';
+      btn.innerHTML = _checkIcon;
       setTimeout(function() {
         btn.title = 'Copy link';
-        btn.innerHTML = '<i class="fa fa-link"></i>';
+        btn.innerHTML = _linkIcon;
       }, 2000);
     });
   }
   </script>
 
   <div style="clear:both;"></div>
+
+  {{ $related := .Site.RegularPages.Related . | first 5 }}
+  {{ with $related }}
+  <section class="related-posts" aria-label="Related questions">
+    <h2>Related Questions</h2>
+    <ul>
+      {{ range . }}
+        <li><a href="{{ .Permalink }}">{{ .Title }}</a></li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
 
   <div class="post-nav" id="blog-pager">
     <div class="post-nav-prev">
@@ -123,21 +130,26 @@ if (!isBot) {
 
   <!-- ===== COMMENTS via Giscus ===== -->
   <div id="comments">
-    <script src="https://giscus.app/client.js"
-            data-repo="physical-design-interview-guide/physical-design-interview-guide.github.io"
-            data-repo-id="R_kgDORaXRBg"
-            data-category="Comments"
-            data-category-id="DIC_kwDORaXRBs4C3WjA"
-            data-mapping="pathname"
-            data-strict="0"
-            data-reactions-enabled="1"
-            data-emit-metadata="0"
-            data-input-position="top"
-            data-theme="light"
-            data-lang="en"
-            data-loading="lazy"
-            crossorigin="anonymous"
-            async>
+    <script>
+      (function() {
+        var s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        s.setAttribute('data-repo', 'physical-design-interview-guide/physical-design-interview-guide.github.io');
+        s.setAttribute('data-repo-id', 'R_kgDORaXRBg');
+        s.setAttribute('data-category', 'Comments');
+        s.setAttribute('data-category-id', 'DIC_kwDORaXRBs4C3WjA');
+        s.setAttribute('data-mapping', 'pathname');
+        s.setAttribute('data-strict', '0');
+        s.setAttribute('data-reactions-enabled', '1');
+        s.setAttribute('data-emit-metadata', '0');
+        s.setAttribute('data-input-position', 'top');
+        s.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        s.setAttribute('data-lang', 'en');
+        s.setAttribute('data-loading', 'lazy');
+        s.setAttribute('crossorigin', 'anonymous');
+        s.async = true;
+        document.getElementById('comments').appendChild(s);
+      })();
     </script>
   </div>
 

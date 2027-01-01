@@ -6,4 +6,4 @@ Allow: /categories/
 Disallow: /tags/
 Allow: /
 
-Sitemap: https://physical-design-interview-guide.github.io/sitemap.xml
+Sitemap: {{ .Site.BaseURL }}sitemap.xml

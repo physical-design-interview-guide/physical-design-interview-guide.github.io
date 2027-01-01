@@ -34,7 +34,6 @@ collections:
         format: "YYYY-MM-DD"
         date_format: "DD-MM-YYYY"
         time_format: false
-        default: ""
 
       - label: "Category"
         name: "categories"

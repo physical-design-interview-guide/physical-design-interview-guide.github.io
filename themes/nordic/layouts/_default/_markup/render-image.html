@@ -1,17 +1,16 @@
 {{/* Render hook — applies to ALL markdown images automatically
      Converts: ![alt](/images/file.jpg)
-     Into: <picture> with WebP source + lazy loading
+     Into: <picture> with WebP source (for local raster images) + lazy loading
 */}}
 {{ $src := .Destination }}
 {{ $alt := .PlainText }}
 {{ $title := .Title }}
-
-{{/* Build WebP path */}}
+{{ $isLocalRaster := and (not (hasPrefix $src "http://")) (not (hasPrefix $src "https://")) (findRE `\.(jpg|jpeg|png|JPG|JPEG|PNG)$` $src) }}
 {{ $webp := replaceRE `\.(jpg|jpeg|png|JPG|JPEG|PNG)$` ".webp" $src }}
 
 <figure class="post-image">
   <picture>
-    <source srcset="{{ $webp }}" type="image/webp"/>
+    {{ if $isLocalRaster }}<source srcset="{{ $webp }}" type="image/webp"/>{{ end }}
     <img src="{{ $src }}"
          alt="{{ $alt }}"
          {{ with $title }}title="{{ . }}"{{ end }}

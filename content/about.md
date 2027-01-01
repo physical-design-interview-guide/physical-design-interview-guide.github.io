@@ -3,7 +3,6 @@ title: "About Me"
 date: 2025-08-01
 draft: false
 description: "About Me — Physical Design Engineer and creator of Physical Design Interview Guide"
-robots: "noindex, follow"
 ---
 
 <div class="about-page">
@@ -18,7 +17,7 @@ robots: "noindex, follow"
 
 <p>Whether you're a fresher preparing for your first interview or an experienced engineer brushing up before switching roles, this is the resource I wish I had when I was preparing.</p>
 
-<p>That said, this is not to mug up question answeres but for freshers to learn, understand and it's quick revision for experienced people.</p>
+<p>That said, this is not to mug up questions and answers but for freshers to learn, understand and it's quick revision for experienced people.</p>
 
 <h2>Topics covered</h2>
 

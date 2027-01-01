@@ -14,7 +14,7 @@
     localStorage.setItem('theme', next);
     // Sync Giscus comments iframe to match site theme
     var giscus = document.querySelector('iframe.giscus-frame');
-    if (giscus) {
+    if (giscus && giscus.contentWindow) {
       giscus.contentWindow.postMessage(
         { giscus: { setConfig: { theme: next } } },
         'https://giscus.app'
@@ -30,7 +30,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var nav    = document.querySelector('.main-navigation');
   if (toggle && nav) {
     toggle.addEventListener('click', function () {
-      nav.classList.toggle('toggled');
+      var expanded = nav.classList.toggle('toggled');
+      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     });
   }
 
@@ -46,6 +47,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
+
+  /* ---------- Close search / mobile menu on Escape ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (searchBox && searchBox.classList.contains('open')) {
+        searchBox.classList.remove('open');
+      }
+      if (nav && nav.classList.contains('toggled')) {
+        nav.classList.remove('toggled');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
 
   /* ---------- Active nav tab highlight ---------- */
   var currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -66,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
       document.querySelectorAll('.main-navigation ul li a').forEach(function (link) {
         var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '');
         /* match /categories/cts → lastLabel "cts" */
-        if (linkPath.indexOf('/categories/' + lastCat) !== -1) {
+        if (linkPath === '/categories/' + lastCat) {
           link.classList.add('active');
         }
       });
@@ -95,11 +109,12 @@ function loadDynamicPostsWidget() {
   var path  = window.location.pathname;
   var label = null;
 
-  /* Category page: /categories/cts/ → label = "cts" */
+  /* Category page: /categories/cts/ or /categories/cts/page/2/ → label = "cts" */
   if (path.indexOf('/categories/') !== -1) {
     var parts = path.split('/categories/');
-    label = decodeURIComponent(parts[1].replace(/\//g, '')).toLowerCase();
-    localStorage.setItem('lastLabel', label);
+    var seg = parts[1].split('/')[0];
+    label = decodeURIComponent(seg || '').toLowerCase();
+    if (label) localStorage.setItem('lastLabel', label);
   }
 
   /* Homepage: clear saved label */
@@ -117,10 +132,26 @@ function loadDynamicPostsWidget() {
   if (listTitle) {
     if (label) {
       var display = label.replace(/-/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); });
-      listTitle.innerHTML = 'Questions in "' + display + '"';
+      listTitle.textContent = 'Questions in "' + display + '"';
     } else {
-      listTitle.innerHTML = 'All Questions';
+      listTitle.textContent = 'All Questions';
     }
+  }
+
+  /* If list is already statically rendered and we're not narrowing a single post by saved category, keep it as-is */
+  var hasStaticItems = listEl.dataset.static === 'true';
+  var isCategoryPage = path.indexOf('/categories/') !== -1;
+  if (hasStaticItems && (!label || isCategoryPage)) {
+    return;
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   fetch('/index.json')
@@ -145,16 +176,20 @@ function loadDynamicPostsWidget() {
       }
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<li style="padding-left:0">No posts found.</li>';
+        if (!hasStaticItems) {
+          listEl.innerHTML = '<li style="padding-left:0">No posts found.</li>';
+        }
         return;
       }
 
       listEl.innerHTML = filtered.map(function (p) {
-        return '<li><a href="' + p.permalink + '">' + p.title + '</a></li>';
+        return '<li><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a></li>';
       }).join('');
     })
     .catch(function () {
-      listEl.innerHTML = '<li>Could not load posts.</li>';
+      if (!hasStaticItems) {
+        listEl.innerHTML = '<li>Could not load posts.</li>';
+      }
     });
 }
 
@@ -168,19 +203,30 @@ function loadPostAds() {
   s.async = true;
 
   if (!isMobile) {
+    if (adContainer.dataset.desktopContainerId) {
+      var inner = document.createElement('div');
+      inner.id = adContainer.dataset.desktopContainerId;
+      adContainer.appendChild(inner);
+    }
     s.setAttribute('data-cfasync', 'false');
     s.src = adContainer.dataset.desktopSrc;
+    adContainer.appendChild(s);
   } else {
-    window.atOptions = {
-      key:    adContainer.dataset.mobileKey,
-      format: 'iframe',
-      height: 250,
-      width:  300,
-      params: {}
-    };
-    s.src = adContainer.dataset.mobileSrc;
+    /* Delay mobile adOptions update briefly so sidebar ad finishes reading its own global atOptions */
+    setTimeout(function () {
+      var prevOpts = window.atOptions;
+      window.atOptions = {
+        key:    adContainer.dataset.mobileKey,
+        format: 'iframe',
+        height: 250,
+        width:  300,
+        params: {}
+      };
+      s.onload = s.onerror = function () { window.atOptions = prevOpts; };
+      s.src = adContainer.dataset.mobileSrc;
+      adContainer.appendChild(s);
+    }, 300);
   }
-  adContainer.appendChild(s);
 }
 
 window.addEventListener('load', function () {
@@ -200,7 +246,8 @@ window.addEventListener('load', function () {
 /* Disable right-click and copy — runs immediately, before DOM ready check */
 document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 document.addEventListener('keydown', function(e) {
-  if (e.ctrlKey && (e.key === 'c' || e.key === 'a' || e.key === 'x' || e.key === 'u')) {
+  var k = (e.key || '').toLowerCase();
+  if (e.ctrlKey && (k === 'c' || k === 'a' || k === 'x' || k === 'u' || k === 's')) {
     e.preventDefault();
   }
 });

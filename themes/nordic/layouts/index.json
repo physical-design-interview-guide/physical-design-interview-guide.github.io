@@ -7,7 +7,8 @@
     "permalink":  {{ $p.Permalink | jsonify }},
     "date":       {{ $p.Date.Format "2006-01-02" | jsonify }},
     "categories": {{ $p.Params.categories | jsonify }},
-    "summary":    {{ $p.Summary | plainify | jsonify }}
+    "summary":    {{ $p.Summary | plainify | jsonify }},
+    "content":    {{ $p.Plain | truncate 4000 | jsonify }}
   }
   {{- end }}
 ]

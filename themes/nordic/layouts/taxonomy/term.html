@@ -1,39 +1,17 @@
 {{ define "main" }}
 <div class="blog-posts">
 
-  <h1 class="category-page-title">{{ .Title }} Interview Questions</h1>
+  <div class="category-header-row">
+    <h1 class="category-page-title">{{ .Title }} Interview Questions</h1>
+    {{ with .OutputFormats.Get "RSS" }}
+    <a class="category-rss-link" href="{{ .Permalink }}" target="_blank" rel="alternate" aria-label="{{ $.Title }} RSS feed">
+      {{ partial "icon.html" "rss" }} RSS
+    </a>
+    {{ end }}
+  </div>
 
   {{ range .Paginator.Pages }}
-  <div class="post-outer">
-  <article class="post hentry">
-    <div class="index-box">
-
-      <div class="post-date">{{ .Date.Format "02-01-2006" }}</div>
-
-      <header class="entry-header">
-        <h2 class="entry-title post-title">
-          <a href="{{ .Permalink }}">{{ .Title }}</a>
-        </h2>
-        <div class="entry-meta">
-          on <a href="{{ .Permalink }}" rel="bookmark">
-            <span class="published">{{ .Date.Format "02-01-2006" }}</span>
-          </a>
-        </div>
-      </header>
-
-      <div class="post-body entry-content">
-        <p>{{ .Summary }}</p>
-      </div>
-
-      <div style="float:right; margin-top:15px;">
-        <a class="read-more" href="{{ .Permalink }}">
-          Read More <span class="sr-only">about {{ .Title }}</span>
-        </a>
-      </div>
-      <div style="clear:both;"></div>
-    </div>
-  </article>
-  </div>
+    {{ partial "post-card.html" . }}
   {{ end }}
 
   {{ if gt .Paginator.TotalPages 1 }}

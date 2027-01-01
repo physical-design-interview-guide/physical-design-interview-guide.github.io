@@ -1,5 +1,12 @@
 {{ define "main" }}
 <div class="search-results">
+  <h1>Search Questions</h1>
+  <div class="search-box-page">
+    <form action="/search/" method="get" role="search">
+      <input type="search" name="q" id="search-page-input" placeholder="Search interview questions..." aria-label="Search interview questions"/>
+      <button type="submit">Search</button>
+    </form>
+  </div>
   <div id="search-results-list"><p>Searching...</p></div>
   <div id="search-pagination"></div>
 </div>
@@ -12,9 +19,23 @@
   var query = new URLSearchParams(window.location.search).get('q') || '';
   var container  = document.getElementById('search-results-list');
   var pagination = document.getElementById('search-pagination');
+  var pageInput  = document.getElementById('search-page-input');
+  var headerInput = document.getElementById('search-input');
+
+  if (pageInput) pageInput.value = query;
+  if (headerInput && query) headerInput.value = query;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   if (!query.trim()) {
-    container.innerHTML = '<p>Enter a search term in the search box above.</p>';
+    container.innerHTML = '<p>Enter a search term above to find Physical Design interview questions.</p>';
     return;
   }
 
@@ -26,26 +47,24 @@
     var total = allResults.length;
     var totalPages = Math.ceil(total / PER_PAGE);
 
-    var html = '<p>Found ' + total + ' result(s) for "<strong>' + query + '</strong>" — page ' + page + ' of ' + totalPages + '</p>';
+    var html = '<p>Found ' + total + ' result(s) for "<strong>' + esc(query) + '</strong>" — page ' + page + ' of ' + totalPages + '</p>';
     slice.forEach(function(p) {
       html += '<div class="search-result-item">' +
-        '<h2><a href="' + p.permalink + '">' + p.title + '</a></h2>' +
-        '<div class="meta">' + p.date +
-          (p.categories ? ' &nbsp;|&nbsp; ' + p.categories.join(', ') : '') +
+        '<h2><a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a></h2>' +
+        '<div class="meta">' + esc(p.date) +
+          (p.categories && p.categories.length ? ' &nbsp;|&nbsp; ' + esc(p.categories.join(', ')) : '') +
         '</div>' +
-        '<p>' + (p.summary || '').substring(0, 200) + '...</p>' +
+        '<p>' + esc((p.summary || '').substring(0, 200)) + '...</p>' +
         '</div>';
     });
     container.innerHTML = html;
 
-    /* Pagination buttons */
     var pager = '';
     if (totalPages > 1) {
       pager += '<div class="blog-pager">';
       if (page > 1) {
         pager += '<span class="blog-pager-newer-link"><a href="#" data-page="' + (page-1) + '">&#8249; Previous</a></span>';
       }
-      /* Page numbers */
       pager += '<span class="search-page-numbers">';
       for (var i = 1; i <= totalPages; i++) {
         if (i === page) {
@@ -62,12 +81,11 @@
     }
     pagination.innerHTML = pager;
 
-    /* Attach click handlers to page links */
     pagination.querySelectorAll('a[data-page]').forEach(function(a) {
       a.addEventListener('click', function(e) {
         e.preventDefault();
         window.scrollTo(0, 0);
-        renderPage(parseInt(this.getAttribute('data-page')));
+        renderPage(parseInt(this.getAttribute('data-page'), 10));
       });
     });
   }
@@ -79,17 +97,18 @@
       allResults = posts.filter(function(p) {
         return (p.title      && p.title.toLowerCase().indexOf(q)            !== -1) ||
                (p.summary    && p.summary.toLowerCase().indexOf(q)          !== -1) ||
+               (p.content    && p.content.toLowerCase().indexOf(q)          !== -1) ||
                (p.categories && p.categories.join(' ').toLowerCase().indexOf(q) !== -1);
       });
 
       if (allResults.length === 0) {
-        container.innerHTML = '<p>No results found for "<strong>' + query + '</strong>".</p>';
+        container.innerHTML = '<p>No results found for "<strong>' + esc(query) + '</strong>".</p>';
         return;
       }
       renderPage(1);
     })
     .catch(function(e) {
-      container.innerHTML = '<p>Search failed. Please try again. (' + e + ')</p>';
+      container.innerHTML = '<p>Search failed. Please try again. (' + esc(e) + ')</p>';
     });
 })();
 </script>

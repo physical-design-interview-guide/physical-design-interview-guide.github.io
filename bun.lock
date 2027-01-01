@@ -1,0 +1,22 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "physical-design-interview-guide",
+      "devDependencies": {
+        "hugo-extended": "^0.172.2",
+      },
+    },
+  },
+  "trustedDependencies": [
+    "hugo-extended",
+  ],
+  "packages": {
+    "adm-zip": ["adm-zip@0.6.3", "", {}, "sha512-f3vcU7RXMwe4j+wyQuFDukdS7intYeaFXfvMf5SfnxjwCmCt3QafEGvrsQvOcyK9SWPyJGXlib4NzxMPKNa1Bg=="],
+
+    "hugo-extended": ["hugo-extended@0.172.2", "", { "dependencies": { "adm-zip": "^0.6.1", "tar": "^8.1.5" }, "hasInstallScript": true, "bin": { "hugo": "dist/cli.mjs", "hugo-extended": "dist/cli.mjs" } }, "sha512-eOXKxDVd6BOMgqzm1zvnZESvXnsDIhSaHUNnHbOgEkyy5cM28y+iWcWtayqVBc8MZpWe+FSueATK+7RchnElaQ=="],
+
+    "tar": ["tar@8.2.3", "", {}, "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ=="],
+  }
+}

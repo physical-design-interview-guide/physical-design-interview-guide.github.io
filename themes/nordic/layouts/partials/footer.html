@@ -39,7 +39,7 @@
           <div class="footer-form-row">
             <label for="mce-EMAIL">Email Address</label>
             <input type="email" name="EMAIL" id="mce-EMAIL"
-                   placeholder="you@example.com" required/>
+                   placeholder="you@example.com" autocomplete="email" required/>
           </div>
           <!-- Mailchimp bot protection — do not remove -->
           <div style="position:absolute;left:-5000px;" aria-hidden="true">
@@ -52,19 +52,15 @@
       </div>
     </div>
 
-    <!-- Submit question — Formspree (works on static sites, free up to 50/month) -->
+    <!-- Submit question — Web3Forms -->
     <div class="widget footer-form-widget">
       <h2>Submit your question</h2>
       <p style="font-size:0.9rem; margin-bottom:1rem;">
         Have a Physical Design interview question we haven't covered? Send it below.
       </p>
-      <!-- Replace YOUR_FORMSPREE_ID below:
-           1. Go to formspree.io → sign up free
-           2. New form → copy the form ID (looks like xpzvwgkr)
-           3. Replace YOUR_FORMSPREE_ID with it -->
-      <form action="https://api.web3forms.com/submit"
-            method="POST">
-            <input type="hidden" name="access_key" value="69144377-d588-4eab-8c4e-cb9fadd8e207">
+      <form action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="69144377-d588-4eab-8c4e-cb9fadd8e207">
+        <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off"/>
         <div class="footer-form-row">
           <label for="contact-name">Your Name</label>
           <input type="text" id="contact-name" name="name" placeholder="Name"/>
@@ -72,7 +68,7 @@
         <div class="footer-form-row">
           <label for="contact-email">Email <strong>*</strong></label>
           <input type="email" id="contact-email" name="email"
-                 placeholder="you@example.com" required/>
+                 placeholder="you@example.com" autocomplete="email" required/>
         </div>
         <div class="footer-form-row">
           <label for="contact-msg">Question / Message <strong>*</strong></label>
@@ -96,7 +92,7 @@
   <a href="{{ .Site.BaseURL }}posts/index.xml"
      aria-label="RSS feed"
      target="_blank" rel="alternate">
-    <i class="fa fa-rss" aria-hidden="true"></i> RSS
+    {{ partial "icon.html" "rss" }} RSS
   </a>
   &nbsp;|&nbsp;
   <a href="{{ .Site.BaseURL }}privacy-policy/">Privacy Policy</a>

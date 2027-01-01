@@ -19,11 +19,19 @@
   </div>
  
  
-  <!-- Dynamic posts list -->
+  <!-- Pre-rendered posts list (enhances with category highlight/filtering via JS) -->
   <div class="widget" id="dynamic-posts-list-container">
-    <h2 id="dynamic-list-title">All Questions</h2>
-    <ul id="dynamic-posts-list">
-      <li>Loading posts...</li>
+    <h2 id="dynamic-list-title">{{ if eq .Kind "term" }}Questions in "{{ .Title }}"{{ else }}All Questions{{ end }}</h2>
+    {{ $posts := where .Site.RegularPages "Type" "posts" }}
+    {{ if eq .Kind "term" }}
+      {{ $posts = .Pages }}
+    {{ end }}
+    <ul id="dynamic-posts-list" data-static="true">
+      {{ range $posts }}
+        <li><a href="{{ .Permalink }}">{{ .Title }}</a></li>
+      {{ else }}
+        <li style="padding-left:0">No posts found.</li>
+      {{ end }}
     </ul>
   </div>
 
